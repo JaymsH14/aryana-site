@@ -197,16 +197,20 @@ function setupContact() {
         <button class="btn btn-red" type="submit">Send</button>
         <button class="btn btn-ghost-dark" type="button">Cancel</button>
       </div>
+      <button class="contact-close" type="button" aria-label="Close">&times;</button>
     </form>`;
   document.body.append(box);
   const form = box.querySelector("form");
   const status = box.querySelector(".contact-status");
+  const send = box.querySelector("[type=submit]");
+  let closing;
 
   document.addEventListener("click", (event) => {
     const link = event.target.closest('a[data-link="email"]');
     if (!link) return;
     event.preventDefault();
     form.topic.value = link.dataset.topic || "question";
+    clearTimeout(closing);
     status.textContent = "";
     box.showModal();
   });
@@ -218,16 +222,26 @@ function setupContact() {
     data.set("topic", topic);
     data.set("_subject", `${topic} - Aryana Cortez website`);
     status.textContent = "Sending...";
-    // A network failure rejects instead of returning a response; both show the same retry message.
-    const response = await fetch(LINKS.email, { method: "POST", headers: { Accept: "application/json" }, body: data }).catch(() => null);
-    if (response?.ok) {
+    send.disabled = true; // one press, one message
+    if (await sendForm(LINKS.email, data)) {
       form.reset();
       status.textContent = "Thanks! Your message is on its way.";
+      closing = setTimeout(() => box.close(), 2500);
     } else {
       status.textContent = "That didn't send. Please try again in a minute.";
     }
+    send.disabled = false;
   });
-  box.querySelector('button[type="button"]').addEventListener("click", () => box.close());
+  box.querySelectorAll('button[type="button"]').forEach((button) => button.addEventListener("click", () => box.close()));
+}
+
+/** Send a form to FormSubmit. It can refuse a message and still answer 200, so read its own success flag. */
+async function sendForm(url, data) {
+  const response = await fetch(url, { method: "POST", headers: { Accept: "application/json" }, body: data }).catch(() => null);
+  const result = await response?.json().catch(() => null);
+  if (String(result?.success) === "true") return true;
+  console.warn("Form not sent:", result?.message ?? "no answer from FormSubmit");
+  return false;
 }
 
 /**

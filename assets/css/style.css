@@ -366,6 +366,8 @@ section { padding: clamp(64px, 12vw, 140px) var(--gutter) 0; }
 }
 .contact textarea { resize: vertical; min-height: 6rem; }
 .contact select:focus-visible, .contact input:focus-visible, .contact textarea:focus-visible { outline: 3px solid var(--neon); outline-offset: 1px; }
+.contact-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: 2rem; line-height: 1; cursor: pointer; }
+.contact h2 { padding-inline: 1.4rem; text-wrap: balance; } /* room for the X */
 .contact-trap { position: absolute; left: -9999px; }
 .contact-status { min-height: 1.4em; margin: .9rem 0 0; text-align: center; font-weight: 600; }
 
