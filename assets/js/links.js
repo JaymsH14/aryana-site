@@ -14,9 +14,6 @@ const LINKS = {
 
   heartandsol: "https://www.myheartandsol.com/",
 
-  // Contact form: FormSubmit emails each message to this address. The first message sends an
-  // activation email; after activating, swap the address for the random string FormSubmit gives you.
-  email: "https://formsubmit.co/ajax/digitalstoneai@gmail.com",
 
   instagram: "https://www.instagram.com/aryana_cortez",
   facebook: "https://www.facebook.com/aryana.cortez.official",

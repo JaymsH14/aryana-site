@@ -16,7 +16,6 @@ function tagged(key) {
 
 /** Point an element at a links.js entry, opening web links in a new tab. */
 function setLink(el, key) {
-  if (key === "email") { el.href = "#contact"; return; } // opens the contact form (setupContact)
   el.href = tagged(key);
   el.toggleAttribute("data-adult", ADULT_LINKS.has(key));
   if (el.href.startsWith("mailto:")) return;
@@ -168,82 +167,6 @@ function setupBooth() {
   });
 }
 
-const CONTACT_TOPICS = {
-  collab: "Collab or brand work",
-  question: "Question",
-  permission: "Permission to use content",
-  report: "Report stolen content",
-  privacy: "Privacy request",
-  other: "Something else",
-};
-
-/**
- * Email links open a short contact form. FormSubmit (LINKS.email) emails each message on, so the
- * address never shows on the page. A link's data-topic preselects the topic.
- */
-function setupContact() {
-  const box = document.createElement("dialog");
-  box.className = "gate contact";
-  const options = Object.entries(CONTACT_TOPICS).map(([value, label]) => `<option value="${value}">${label}</option>`).join("");
-  box.innerHTML = `
-    <form>
-      <h2>Say hi, babe</h2>
-      <label>What's it about?<select name="topic">${options}</select></label>
-      <label>Your email<input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
-      <label>Message<textarea name="message" rows="4" maxlength="500" required placeholder="Keep it short and sweet."></textarea></label>
-      <input class="contact-trap" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <p class="contact-status" role="status"></p>
-      <div class="gate-actions">
-        <button class="btn btn-red" type="submit">Send</button>
-        <button class="btn btn-ghost-dark" type="button">Cancel</button>
-      </div>
-      <button class="contact-close" type="button" aria-label="Close">&times;</button>
-    </form>`;
-  document.body.append(box);
-  const form = box.querySelector("form");
-  const status = box.querySelector(".contact-status");
-  const send = box.querySelector("[type=submit]");
-  let closing;
-
-  document.addEventListener("click", (event) => {
-    const link = event.target.closest('a[data-link="email"]');
-    if (!link) return;
-    event.preventDefault();
-    form.topic.value = link.dataset.topic || "question";
-    clearTimeout(closing);
-    status.textContent = "";
-    box.showModal();
-  });
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const topic = CONTACT_TOPICS[form.topic.value];
-    data.set("topic", topic);
-    data.set("_subject", `${topic} - Aryana Cortez website`);
-    status.textContent = "Sending...";
-    send.disabled = true; // one press, one message
-    if (await sendForm(LINKS.email, data)) {
-      form.reset();
-      status.textContent = "Thanks! Your message is on its way.";
-      closing = setTimeout(() => box.close(), 2500);
-    } else {
-      status.textContent = "That didn't send. Please try again in a minute.";
-    }
-    send.disabled = false;
-  });
-  box.querySelectorAll('button[type="button"]').forEach((button) => button.addEventListener("click", () => box.close()));
-}
-
-/** Send a form to FormSubmit. It can refuse a message and still answer 200, so read its own success flag. */
-async function sendForm(url, data) {
-  const response = await fetch(url, { method: "POST", headers: { Accept: "application/json" }, body: data }).catch(() => null);
-  const result = await response?.json().catch(() => null);
-  if (String(result?.success) === "true") return true;
-  console.warn("Form not sent:", result?.message ?? "no answer from FormSubmit");
-  return false;
-}
-
 /**
  * Discourage saving photos and clips: no right-click or long-press menu and no dragging on media,
  * no download or picture-in-picture button on clips. Delegated, so media added later is covered too.
@@ -264,5 +187,4 @@ setupAgeGate();
 setupLightbox();
 setupClips();
 setupBooth();
-setupContact();
 addEventListener("load", () => document.documentElement.classList.add("is-loaded"));
