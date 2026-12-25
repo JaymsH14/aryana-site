@@ -1,0 +1,4 @@
+# GitHub Pages build settings. Folders starting with _ are never published.
+exclude:
+  - README.md
+  - "framework template"
